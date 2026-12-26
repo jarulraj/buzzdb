@@ -14,7 +14,9 @@ The repository is organized as a sequence of standalone C++ versions, so each fi
 
 The [BuzzDB Book](https://jarulraj.github.io/buzzdb-book/) is concerned with the design and implementation of relational database systems. The programs in this repository were written to illustrate the methods discussed in the book. As a rule, we introduce a new feature by modifying a program already familiar to the reader. This permits us to distinguish the difficulties peculiar to the problem under consideration from those we have already disposed of.
 
-[Read online](https://jarulraj.github.io/buzzdb-book/) · [Download the PDF](https://jarulraj.github.io/buzzdb-book/downloads/buzzdb-book.pdf)
+<a href="https://jarulraj.github.io/buzzdb-book/"><img src="https://img.shields.io/badge/Read%20Online-000000?style=for-the-badge" width="156" alt="Read Online"></a>
+
+[Download the PDF](https://jarulraj.github.io/buzzdb-book/downloads/buzzdb-book.pdf)
 
 ## Getting Started
 
