@@ -6,12 +6,6 @@
   <strong>An educational relational database system written in C++.</strong>
 </p>
 
-<p align="center">
-  <a href="https://buzzdb-docs.readthedocs.io/">Documentation</a>
-  ·
-  <a href="https://buzzdb-docs.readthedocs.io/part1/setup.html">Setup Guide</a>  ·
-</p>
-
 BuzzDB is a modular database system designed for teaching. It introduces core database internals step by step, including storage management, indexing, query execution, transactions, recovery, concurrency control, and query optimization.
 
 The repository is organized as a sequence of standalone C++ versions, so each file can highlight one concept.
@@ -24,12 +18,7 @@ The [BuzzDB Book](https://jarulraj.github.io/buzzdb-book/) is concerned with the
 
 ## Getting Started
 
-BuzzDB only requires a C++17-capable compiler.
-
-For environment setup, see:
-
-- [BuzzDB Linux setup guide](https://buzzdb-docs.readthedocs.io/part1/setup.html)
-- [C++ setup on macOS](https://medium.com/hayoung-techlog/setup-for-c-on-mac-d2056a025c85)
+To compile the numbered programs, use a compiler that supports C++17. See also [C++ setup on macOS](https://medium.com/hayoung-techlog/setup-for-c-on-mac-d2056a025c85).
 
 ## Build
 
@@ -115,9 +104,35 @@ The number in a filename identifies a version of BuzzDB, not a chapter of the bo
 | [001](001-buzzdb.cpp) and [018](018-buzzdb.cpp) | None need be supplied. The first program contains its seven sales and the second its sequence of page requests. |
 | [002](002-buzzdb.cpp) through [017](017-buzzdb.cpp) and [023](023-buzzdb.cpp) through [046](046-buzzdb.cpp) | These programs read sales from `output.txt`. The [second build example](#build) shows how to make the file. |
 | [047](047-buzzdb.cpp) through [081](081-buzzdb.cpp) | The file [`booking.txt`](booking.txt) describes one flight with eight seats. Initially no seat is held. |
-| [082](082-buzzdb.cpp) through [105](105-buzzdb.cpp) | To load an empty database, these programs require `imdb_large.txt`. This file is not supplied. |
+| [082](082-buzzdb.cpp) through [105](105-buzzdb.cpp) | These programs read [`imdb_large.txt`](#imdb-data) when the database is empty. |
 
-The distinction between the IMDb files is not merely one of size. The samples [`imdb.txt`](imdb.txt) and [`imdb_medium.txt`](imdb_medium.txt) omit tables used by the later queries. The [generator](make_imdb_txt.py) can supply the additional rows, but the [importer](104-buzzdb.cpp#L8722-L8765) requires each table to be declared before its first row. The generator does not supply these `TABLE` declarations.
+### IMDb Data
+
+[Version 082](082-buzzdb.cpp) looks up a film by number. [Version 083](083-buzzdb.cpp) also asks for its rating. The samples [`imdb.txt`](imdb.txt) and [`imdb_medium.txt`](imdb_medium.txt) contain titles but omit the table in which the ratings are kept.
+
+To make `imdb_large.txt`, run the [generator](make_imdb_txt.py) from the repository root:
+
+```bash
+python3 make_imdb_txt.py --mode large
+```
+
+The generator downloads the IMDb data used in the Join Order Benchmark and keeps a copy in `job_imdb_data/` for subsequent runs. It selects 10,000 films and writes the names and types of the columns of all 14 tables before writing any rows.
+
+We can use the same input file for all 24 programs. Give each program an empty directory of its own. For example:
+
+```bash
+run=$(mktemp -d)
+g++ -std=c++17 -O2 -pthread 082-buzzdb.cpp -o "$run/buzzdb"
+ln -s "$PWD/imdb_large.txt" "$run/imdb_large.txt"
+cd "$run"
+./buzzdb
+```
+
+The first run imports the tables. A second run in the same directory uses the database already on disk, even if we have replaced `imdb_large.txt`. To try another input file, start in a new directory.
+
+## BuzzDB Programming Assignments
+
+The [programming assignments](https://buzzdb-docs.readthedocs.io/) have their own [setup guide](https://buzzdb-docs.readthedocs.io/part1/setup.html). We need not set up the assignments to compile the programs in this repository.
 
 ## Contributing
 

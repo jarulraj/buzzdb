@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Generate course-sized v47-compatible IMDb data files from the Join Order Benchmark CSV dump.
+Generate BuzzDB data files from the Join Order Benchmark IMDb CSV dump.
 
 This creates TWO outputs by default:
   - imdb.txt        : small teaching/demo dataset
-  - imdb_large.txt  : larger dataset for later course modules
+  - imdb_large.txt  : self-describing input for BuzzDB 082 through 105
 
-The small output keeps the simplified v47 schema:
+The small output keeps the simplified five-table schema:
   - kind_type
   - title
   - company_type
@@ -22,7 +22,8 @@ The script uses movie_info_idx.csv internally to prefer popular movies when
 rating/vote metadata is detectable. The large output also emits a bounded number
 of rows from the larger fact tables for each selected movie.
 
-Output format expected by the v47 loader:
+The large output declares all tables before the data rows:
+  TABLE|table_name|column_name:TYPE|...
   table_name|field1|field2|...
 """
 
@@ -42,6 +43,24 @@ from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 DEFAULT_URL = "https://event.cwi.nl/da/job/imdb.tgz"
 MAX_OUTPUT_STRING_LENGTH = 120
+
+# Column order follows the rows written by emit_imdb_txt, not the original CSVs.
+LARGE_SCHEMA = {
+    "title": "id:INT|title:STRING|kind_id:INT|production_year:INT",
+    "kind_type": "id:INT|kind:STRING",
+    "company_name": "id:INT|name:STRING|country_code:STRING",
+    "company_type": "id:INT|kind:STRING",
+    "info_type": "id:INT|info:STRING",
+    "role_type": "id:INT|role:STRING",
+    "name": "id:INT|name:STRING|gender:STRING",
+    "char_name": "id:INT|name:STRING",
+    "keyword": "id:INT|keyword:STRING",
+    "movie_companies": "id:INT|movie_id:INT|company_id:INT|company_type_id:INT|note:STRING",
+    "movie_info": "id:INT|movie_id:INT|info_type_id:INT|info:STRING",
+    "movie_info_idx": "id:INT|movie_id:INT|info_type_id:INT|info:STRING",
+    "movie_keyword": "id:INT|movie_id:INT|keyword_id:INT",
+    "cast_info": "id:INT|person_id:INT|movie_id:INT|person_role_id:INT|role_id:INT",
+}
 
 NEEDED_FILES = {
     "title.csv",
@@ -158,7 +177,7 @@ def clean_string(value: str) -> str:
     if value == "" or value == r"\N":
         return "unknown"
 
-    # v47 string deserialization uses operator>>, so avoid whitespace and pipes.
+    # BuzzDB reads strings with operator>> and separates fields with pipes.
     value = value.replace("|", "_")
     value = re.sub(r"\s+", "_", value)
     value = re.sub(r"[^A-Za-z0-9_\-.,:\[\]\(\)&]+", "_", value)
@@ -667,10 +686,18 @@ def emit_imdb_txt(
         out.write("# Generated from Join Order Benchmark IMDb CSV data.\n")
         if extended_schema:
             out.write("# Large optimizer schema: title/company/info/keyword/cast tables.\n")
+            out.write("# Format:\n")
+            out.write("#   TABLE|table_name|column_name:TYPE|...\n")
+            out.write("#   table_name|field1|field2|...\n")
         else:
             out.write("# Simplified v47 schema: no movie_info or movie_info_idx output tables.\n")
-        out.write("# Format: table_name|field1|field2|...\n")
+            out.write("# Format: table_name|field1|field2|...\n")
         out.write(f"# Selection: {sort_description}\n\n")
+
+        if extended_schema:
+            for table, columns in LARGE_SCHEMA.items():
+                out.write(f"TABLE|{table}|{columns}\n")
+            out.write("\n")
 
         for kind_id in sorted(used_kind_ids):
             out.write(f"kind_type|{kind_id}|{clean_string(kind_type.get(kind_id, 'unknown'))}\n")
@@ -972,7 +999,8 @@ def main() -> None:
     parser.add_argument("--workdir", type=Path, default=Path("job_imdb_data"))
     parser.add_argument("--archive", type=Path, default=None)
 
-    parser.add_argument("--mode", choices=["small", "large", "both"], default="both")
+    parser.add_argument("--mode", choices=["small", "large", "both"], default="both",
+                        help="Use large for BuzzDB 082 through 105 (default: both).")
 
     parser.add_argument("--small-output", type=Path, default=Path("imdb.txt"))
     parser.add_argument("--small-limit", type=int, default=25)
