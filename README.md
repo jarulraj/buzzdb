@@ -16,6 +16,12 @@ BuzzDB is a modular database system designed for teaching. It introduces core da
 
 The repository is organized as a sequence of standalone C++ versions, so each file can highlight one concept.
 
+## BuzzDB Book
+
+The book explains how BuzzDB changes from one version to the next. [Chapter 9](https://jarulraj.github.io/buzzdb-book/chapters/chapter-09-bplus-trees/), for example, compares the two implementations of `rangeQuery` in [`033-buzzdb.cpp`](033-buzzdb.cpp). The hash index examines every slot. The B+ tree search stops at the first key above the upper bound.
+
+[Read online](https://jarulraj.github.io/buzzdb-book/) · [Download the PDF](https://jarulraj.github.io/buzzdb-book/downloads/buzzdb-book.pdf)
+
 ## Getting Started
 
 BuzzDB only requires a C++17-capable compiler.
